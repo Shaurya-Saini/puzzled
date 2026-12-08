@@ -1,0 +1,68 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="400" viewBox="0 0 1200 400" font-family="Segoe UI, Inter, system-ui, sans-serif">
+  <defs>
+    <radialGradient id="bg" cx="22%" cy="-10%" r="120%">
+      <stop offset="0%" stop-color="#1a2748"/>
+      <stop offset="55%" stop-color="#0b1220"/>
+    </radialGradient>
+    <linearGradient id="title" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#f97316"/>
+      <stop offset="100%" stop-color="#38bdf8"/>
+    </linearGradient>
+    <linearGradient id="bar" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#38bdf8"/>
+      <stop offset="100%" stop-color="#34d399"/>
+    </linearGradient>
+    <pattern id="stripes" width="28" height="28" patternTransform="rotate(45)" patternUnits="userSpaceOnUse">
+      <rect width="28" height="28" fill="#0e1526"/>
+      <rect width="14" height="28" fill="#0c1322"/>
+    </pattern>
+  </defs>
+
+  <!-- background -->
+  <rect width="1200" height="400" fill="url(#bg)"/>
+
+  <!-- scattered puzzle pieces (right side), echoing the in-game look -->
+  <g opacity="0.95">
+    <g transform="translate(760,52) rotate(-8)">
+      <rect width="150" height="150" rx="10" fill="url(#stripes)" stroke="#273350"/>
+      <rect x="0"  y="0"  width="75" height="75" fill="#2563eb"/>
+      <rect x="75" y="0"  width="75" height="75" fill="#a16207"/>
+      <rect x="0"  y="75" width="75" height="75" fill="#65a30d"/>
+      <rect x="75" y="75" width="75" height="75" fill="#db2777"/>
+    </g>
+    <g transform="translate(955,120) rotate(7)">
+      <rect width="150" height="150" rx="10" fill="url(#stripes)" stroke="#273350"/>
+      <rect x="0"  y="0"  width="75" height="75" fill="#22d3ee"/>
+      <rect x="75" y="0"  width="75" height="75" fill="#c026d3"/>
+      <rect x="0"  y="75" width="75" height="75" fill="#facc15"/>
+      <rect x="75" y="75" width="75" height="75" fill="#16a34a"/>
+    </g>
+    <g transform="translate(880,230) rotate(-4)">
+      <rect width="150" height="150" rx="10" fill="url(#stripes)" stroke="#273350"/>
+      <rect x="0"  y="0"  width="75" height="75" fill="#a78bfa"/>
+      <rect x="75" y="0"  width="75" height="75" fill="#f97316"/>
+      <rect x="0"  y="75" width="75" height="75" fill="#34d399"/>
+      <rect x="75" y="75" width="75" height="75" fill="#f472b6"/>
+    </g>
+  </g>
+
+  <!-- left content -->
+  <text x="72" y="150" font-size="84">🧩</text>
+  <text x="180" y="168" font-size="92" font-weight="800" fill="url(#title)" letter-spacing="-2">Puzzled</text>
+  <text x="74" y="222" font-size="30" font-weight="600" fill="#e8eefc">Solve a jigsaw together, in real time.</text>
+  <text x="74" y="262" font-size="20" fill="#90a0c0">Two players · one puzzle · live cursors &amp; drag sync</text>
+
+  <!-- progress bar flourish -->
+  <rect x="74" y="300" width="560" height="12" rx="6" fill="#0b1220" stroke="#273350"/>
+  <rect x="74" y="300" width="360" height="12" rx="6" fill="url(#bar)"/>
+
+  <!-- tech badges -->
+  <g font-size="16" font-weight="600">
+    <rect x="74"  y="336" width="118" height="34" rx="17" fill="#16223b" stroke="#273350"/>
+    <text x="133" y="358" fill="#e8eefc" text-anchor="middle">React + Vite</text>
+    <rect x="202" y="336" width="104" height="34" rx="17" fill="#16223b" stroke="#273350"/>
+    <text x="254" y="358" fill="#e8eefc" text-anchor="middle">Socket.IO</text>
+    <rect x="316" y="336" width="128" height="34" rx="17" fill="#16223b" stroke="#273350"/>
+    <text x="380" y="358" fill="#e8eefc" text-anchor="middle">Node + Express</text>
+  </g>
+</svg>

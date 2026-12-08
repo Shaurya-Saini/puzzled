@@ -1,0 +1,19 @@
+# Render Blueprint for the Puzzled backend (Socket.IO server).
+# In Render: New + -> Blueprint -> pick this repo. It reads this file.
+services:
+  - type: web
+    name: puzzled-server
+    runtime: node
+    plan: free
+    rootDir: backend
+    buildCommand: npm install
+    startCommand: npm start
+    healthCheckPath: /health
+    autoDeploy: true
+    envVars:
+      - key: NODE_VERSION
+        value: "22"
+      # Lock this down to your frontend origin after the first deploy, e.g.
+      # https://puzzled.pages.dev  (comma-separate multiple origins).
+      - key: CORS_ORIGIN
+        sync: false
