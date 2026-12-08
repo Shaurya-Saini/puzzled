@@ -101,6 +101,7 @@ io.on("connection", (socket) => {
         pieces: buildPieces(Number(rows), Number(cols)),
         players: new Map(),
         createdAt: Date.now(),
+        lastActivity: Date.now(),
       };
       rooms.set(code, room);
 
@@ -130,6 +131,7 @@ io.on("connection", (socket) => {
 
     socket.join(code);
     socket.data.roomCode = code;
+    room.lastActivity = Date.now();
     const color = PLAYER_COLORS[room.players.size % PLAYER_COLORS.length];
     room.players.set(socket.id, {
       name: (playerName || "Player 2").slice(0, 20),
@@ -144,7 +146,9 @@ io.on("connection", (socket) => {
   // Live drag: relay to the other player only. Not persisted until drop.
   socket.on("movePiece", ({ id, x, y }) => {
     const code = socket.data.roomCode;
-    if (!code) return;
+    const room = rooms.get(code);
+    if (!room) return;
+    room.lastActivity = Date.now();
     socket.to(code).emit("pieceMoved", { id, x, y, by: socket.id });
   });
 
@@ -153,6 +157,7 @@ io.on("connection", (socket) => {
     const code = socket.data.roomCode;
     const room = rooms.get(code);
     if (!room) return;
+    room.lastActivity = Date.now();
     const piece = room.pieces.find((p) => p.id === id);
     if (!piece) return;
     piece.x = x;
@@ -195,6 +200,20 @@ io.on("connection", (socket) => {
     }
   });
 });
+
+// Safety-net garbage collection. Rooms are normally deleted the moment the last
+// player disconnects (see "disconnect" above); this sweep also clears rooms that
+// were created but abandoned (e.g. a host who created a room and never shared the
+// code) so memory and images don't pile up.
+const ROOM_IDLE_MS = 1000 * 60 * 60 * 2; // 2 hours with no activity
+setInterval(() => {
+  const now = Date.now();
+  for (const [code, room] of rooms) {
+    if (room.players.size === 0 || now - room.lastActivity > ROOM_IDLE_MS) {
+      rooms.delete(code);
+    }
+  }
+}, 1000 * 60 * 10); // every 10 minutes
 
 server.listen(PORT, () => {
   console.log(`🧩 Puzzled server listening on http://localhost:${PORT}`);

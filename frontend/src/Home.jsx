@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { socket } from "./socket.js";
+import { socket, wakeServer } from "./socket.js";
 
 const DIFFICULTIES = [
   { label: "Easy", pieces: 12 },
@@ -44,6 +44,16 @@ export default function Home({ connected, onEnter }) {
   // join state
   const [joinName, setJoinName] = useState("");
   const [code, setCode] = useState("");
+
+  // server wake-up state
+  const [waking, setWaking] = useState(false);
+
+  async function handleWake() {
+    setWaking(true);
+    const ok = await wakeServer();
+    if (ok && !socket.connected) socket.connect();
+    setWaking(false);
+  }
 
   async function onFile(e) {
     setError("");
@@ -110,9 +120,23 @@ export default function Home({ connected, onEnter }) {
         <div className="logo">🧩</div>
         <h1>Puzzled</h1>
         <p>Solve a jigsaw together, in real time.</p>
-        <span className={`conn ${connected ? "conn--on" : "conn--off"}`}>
-          {connected ? "Connected" : "Connecting…"}
-        </span>
+        <div className="conn-row">
+          <span className={`conn ${connected ? "conn--on" : "conn--off"}`}>
+            <i className="conn__dot" />
+            {connected ? "Connected" : waking ? "Waking server…" : "Not connected"}
+          </span>
+          {!connected && (
+            <button className="btn btn--wake" onClick={handleWake} disabled={waking}>
+              {waking ? "Pinging…" : "Wake up server"}
+            </button>
+          )}
+        </div>
+        {!connected && !waking && (
+          <p className="conn-hint">
+            On the free tier the server sleeps when idle. Tap <b>Wake up server</b> and give it a few
+            seconds.
+          </p>
+        )}
       </header>
 
       <div className="card">

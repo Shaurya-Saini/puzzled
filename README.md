@@ -25,7 +25,9 @@
 - **Join with a code** — short 5-character room codes, 2 players per room.
 - **Real-time co-op** — watch each other's pieces move *as they're dragged*, see each other's cursors, share a live progress bar, and win together.
 - **Snap-to-place** — drop a piece near its correct spot and it clicks in; a **Show hint** toggle reveals the target image.
-- **Zero storage** — images are relayed as base64 and kept only in memory; rooms (and their images) disappear when everyone leaves.
+- **Low-latency dragging** — pieces are dragged imperatively via GPU `translate3d` transforms with rAF-batched `volatile` socket packets, and remote motion is interpolated with a short CSS transition — so it stays smooth even across long round-trips.
+- **Wake button** — a one-tap **Wake up server** ping on the home screen to spin a sleeping free-tier backend back up, with a live connection indicator.
+- **Zero storage, auto-cleanup** — images are relayed as base64 and kept only in memory; a room (and its image) is discarded the moment the last player leaves, with a periodic sweep for abandoned rooms.
 
 ## 🛠️ Technical details
 

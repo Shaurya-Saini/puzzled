@@ -4,6 +4,10 @@ import PuzzleBoard from "./PuzzleBoard.jsx";
 
 export default function Game({ initialRoom, onLeave }) {
   const [pieces, setPieces] = useState(initialRoom.pieces);
+  const [gen, setGen] = useState(0); // bump to remount the board on a new game
+  const [placedCount, setPlacedCount] = useState(
+    initialRoom.pieces.filter((p) => p.placed).length
+  );
   const [players, setPlayers] = useState(initialRoom.players);
   const [solved, setSolved] = useState(false);
   const [showHint, setShowHint] = useState(false);
@@ -13,7 +17,6 @@ export default function Game({ initialRoom, onLeave }) {
 
   const { code, image, rows, cols, imageAspect } = initialRoom;
   const total = rows * cols;
-  const placedCount = pieces.filter((p) => p.placed).length;
 
   const flash = useCallback((msg) => {
     setToast(msg);
@@ -21,40 +24,29 @@ export default function Game({ initialRoom, onLeave }) {
     toastTimer.current = setTimeout(() => setToast(""), 2600);
   }, []);
 
-  // Update a single piece in local state (used by both local drag and remote events).
-  const updatePiece = useCallback((id, patch) => {
-    setPieces((prev) => prev.map((p) => (p.id === id ? { ...p, ...patch } : p)));
-  }, []);
-
   useEffect(() => {
-    const onMoved = ({ id, x, y }) => {
-      setPieces((prev) => prev.map((p) => (p.id === id && !p.placed ? { ...p, x, y } : p)));
-    };
-    const onDropped = ({ id, x, y, placed }) => updatePiece(id, { x, y, placed });
     const onPlayers = (list) => setPlayers(list);
     const onSolved = () => setSolved(true);
     const onReset = ({ pieces: fresh }) => {
       setPieces(fresh);
+      setPlacedCount(0);
       setSolved(false);
+      setGen((g) => g + 1);
       flash("New game started!");
     };
     const onSystem = (msg) => flash(msg);
 
-    socket.on("pieceMoved", onMoved);
-    socket.on("pieceDropped", onDropped);
     socket.on("players", onPlayers);
     socket.on("solved", onSolved);
     socket.on("gameReset", onReset);
     socket.on("system", onSystem);
     return () => {
-      socket.off("pieceMoved", onMoved);
-      socket.off("pieceDropped", onDropped);
       socket.off("players", onPlayers);
       socket.off("solved", onSolved);
       socket.off("gameReset", onReset);
       socket.off("system", onSystem);
     };
-  }, [updatePiece, flash]);
+  }, [flash]);
 
   function copyCode() {
     navigator.clipboard?.writeText(code).then(
@@ -77,18 +69,18 @@ export default function Game({ initialRoom, onLeave }) {
     socket.emit("newGame");
   }
 
-  const pct = Math.round((placedCount / total) * 100);
+  const pct = total ? Math.round((placedCount / total) * 100) : 0;
 
   return (
     <div className="game">
       <header className="gbar">
         <div className="gbar__left">
           <span className="logo-sm">🧩</span>
-          <div className="room-code" onClick={copyCode} title="Click to copy">
+          <button className="room-code" onClick={copyCode} title="Click to copy">
             <small>Room</small>
             <strong>{code}</strong>
             <span className="copy-badge">{copied ? "Copied!" : "Copy"}</span>
-          </div>
+          </button>
         </div>
 
         <div className="gbar__mid">
@@ -124,13 +116,14 @@ export default function Game({ initialRoom, onLeave }) {
       </header>
 
       <PuzzleBoard
+        key={gen}
         pieces={pieces}
         image={image}
         rows={rows}
         cols={cols}
         imageAspect={imageAspect}
         showHint={showHint}
-        onLocalUpdate={updatePiece}
+        onPlacedChange={setPlacedCount}
       />
 
       {toast && <div className="toast">{toast}</div>}
